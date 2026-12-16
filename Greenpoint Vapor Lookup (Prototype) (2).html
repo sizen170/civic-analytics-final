@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Greenpoint Vapor Lookup (Prototype)</title>
+<meta name="claude:search" content="Prototype address lookup for vapor intrusion contamination near the Meeker Avenue Plume and Newtown Creek in Greenpoint, Brooklyn. Type an address to see a demo safety report, a schematic map, testing request steps, and a consent-based lab result form. Uses fictional demo data. Similar to a civic data dashboard or tenant rights lookup.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&family=Frank+Ruhl+Libre:wght@700&display=swap">
+<style>
+:root{--bg:#f4f4f5;--surface:#fff;--ink:#1f1330;--muted:#5a4b6b;--line:#dcdce0;--teal:#57068c;--plume:#57068c;--ok:#1d7a46;--warn:#b25b00;--bad:#b3261e;--unk:#5b6670;--banner:#fff3cd;--bannerink:#4a3600;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150d1c;--surface:#1f1428;--ink:#efe8f5;--muted:#b6a8c4;--line:#3a2a4a;--teal:#c8a3f0;--plume:#b58be3;--ok:#5fd08e;--warn:#f0a04b;--bad:#ff8a80;--unk:#a3afb8;--banner:#3b3213;--bannerink:#ffe9a6}}
+:root[data-theme="dark"]{--bg:#150d1c;--surface:#1f1428;--ink:#efe8f5;--muted:#b6a8c4;--line:#3a2a4a;--teal:#c8a3f0;--plume:#b58be3;--ok:#5fd08e;--warn:#f0a04b;--bad:#ff8a80;--unk:#a3afb8;--banner:#3b3213;--bannerink:#ffe9a6}
+html{height:auto;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Frank Ruhl Libre",Georgia,serif;line-height:1.2;margin:0 0 .5rem}
+h1{font-size:clamp(1.7rem,4vw,2.4rem)}h2{font-size:1.35rem}h3{font-size:1.05rem}
+.wrap{max-width:1080px;margin:0 auto;padding:0 1rem}
+header{padding:1.5rem 0 1rem}
+header p{max-width:62ch;color:var(--muted);margin:.25rem 0 0}
+.banner{background:var(--banner);color:var(--bannerink);padding:.6rem 1rem;font-size:.9rem;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1rem}
+form{display:flex;gap:.5rem;flex-wrap:wrap}
+input[type=text],input[type=email],select,textarea{flex:1;min-width:0;padding:.65rem .75rem;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+button{padding:.65rem 1rem;border:0;border-radius:6px;background:var(--teal);color:#fff;font:600 1rem "Public Sans",sans-serif;cursor:pointer}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#1a0230}}
+button.alt{background:transparent;color:var(--teal);border:1px solid var(--teal)}
+:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 0}
+.chips button{padding:.3rem .6rem;font-size:.85rem;background:transparent;color:var(--teal);border:1px solid var(--line)}
+.legend{display:flex;gap:.9rem;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:.5rem}
+.legend i{display:inline-block;width:.7rem;height:.7rem;border-radius:50%;margin-right:.3rem;vertical-align:middle}
+.status{border-left:6px solid var(--unk);padding:.6rem .8rem;background:var(--bg);border-radius:0 6px 6px 0;margin:.6rem 0}
+.status.ok{border-color:var(--ok)}.status.warn{border-color:var(--warn)}.status.bad{border-color:var(--bad)}
+.status b{display:block;font-size:1.05rem}
+dl{display:grid;grid-template-columns:auto 1fr;gap:.25rem .9rem;margin:.5rem 0;font-size:.92rem}
+dt{color:var(--muted)}dd{margin:0}
+.limit{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);margin-top:.8rem;padding-top:.6rem}
+nav.tabs{display:flex;gap:.4rem;margin:1.5rem 0 .8rem;flex-wrap:wrap}
+nav.tabs button{background:transparent;color:var(--ink);border:1px solid var(--line)}
+nav.tabs button[aria-selected=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs button[aria-selected=true]{color:#1a0230}}
+.panel[hidden]{display:none}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+@media(max-width:820px){.flow{grid-template-columns:1fr 1fr}}
+.flow div{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:.7rem;font-size:.88rem}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.5rem;border-bottom:1px solid var(--line);vertical-align:top}
+ol.steps{padding-left:1.2rem;margin:.4rem 0}
+.story{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem}
+@media(max-width:820px){.story{grid-template-columns:1fr 1fr}}
+.story div{border:1px solid var(--line);border-radius:8px;padding:.7rem;background:var(--surface);font-size:.88rem}
+.story b{display:block;font-family:"Frank Ruhl Libre",Georgia,serif;margin-bottom:.2rem}
+label{display:block;font-size:.9rem;margin:.6rem 0 .2rem}
+.check{display:flex;gap:.5rem;align-items:flex-start;font-size:.9rem;margin:.4rem 0}
+.check input{margin-top:.3rem}
+.ok-msg{color:var(--ok);font-weight:600;margin-top:.6rem}
+footer{padding:2rem 0;color:var(--muted);font-size:.85rem}
+ .leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer{position: absolute;left: 0;top: 0;} .leaflet-container{overflow: hidden;} .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow{-webkit-user-select: none;-moz-user-select: none;user-select: none;-webkit-user-drag: none;} .leaflet-tile::selection{background: transparent;} .leaflet-safari .leaflet-tile{image-rendering: -webkit-optimize-contrast;} .leaflet-safari .leaflet-tile-container{width: 1600px;height: 1600px;-webkit-transform-origin: 0 0;} .leaflet-marker-icon, .leaflet-marker-shadow{display: block;} .leaflet-container .leaflet-overlay-pane svg{max-width: none !important;max-height: none !important;} .leaflet-container .leaflet-marker-pane img, .leaflet-container .leaflet-shadow-pane img, .leaflet-container .leaflet-tile-pane img, .leaflet-container img.leaflet-image-layer, .leaflet-container .leaflet-tile{max-width: none !important;max-height: none !important;width: auto;padding: 0;} .leaflet-container img.leaflet-tile{mix-blend-mode: plus-lighter;} .leaflet-container.leaflet-touch-zoom{-ms-touch-action: pan-x pan-y;touch-action: pan-x pan-y;} .leaflet-container.leaflet-touch-drag{-ms-touch-action: pinch-zoom;touch-action: none;touch-action: pinch-zoom;} .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom{-ms-touch-action: none;touch-action: none;} .leaflet-container{-webkit-tap-highlight-color: transparent;} .leaflet-container a{-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);} .leaflet-tile{filter: inherit;visibility: hidden;} .leaflet-tile-loaded{visibility: inherit;} .leaflet-zoom-box{width: 0;height: 0;-moz-box-sizing: border-box;box-sizing: border-box;z-index: 800;} .leaflet-overlay-pane svg{-moz-user-select: none;} .leaflet-pane{z-index: 400;} .leaflet-tile-pane{z-index: 200;} .leaflet-overlay-pane{z-index: 400;} .leaflet-shadow-pane{z-index: 500;} .leaflet-marker-pane{z-index: 600;} .leaflet-tooltip-pane{z-index: 650;} .leaflet-popup-pane{z-index: 700;} .leaflet-map-pane canvas{z-index: 100;} .leaflet-map-pane svg{z-index: 200;} .leaflet-vml-shape{width: 1px;height: 1px;} .leaflet-control{position: relative;z-index: 800;pointer-events: visiblePainted;pointer-events: auto;} .leaflet-top, .leaflet-bottom{position: absolute;z-index: 1000;pointer-events: none;} .leaflet-top{top: 0;} .leaflet-right{right: 0;} .leaflet-bottom{bottom: 0;} .leaflet-left{left: 0;} .leaflet-control{float: left;clear: both;} .leaflet-right .leaflet-control{float: right;} .leaflet-top .leaflet-control{margin-top: 10px;} .leaflet-bottom .leaflet-control{margin-bottom: 10px;} .leaflet-left .leaflet-control{margin-left: 10px;} .leaflet-right .leaflet-control{margin-right: 10px;} .leaflet-fade-anim .leaflet-popup{opacity: 0;-webkit-transition: opacity 0.2s linear;-moz-transition: opacity 0.2s linear;transition: opacity 0.2s linear;} .leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity: 1;} .leaflet-zoom-animated{-webkit-transform-origin: 0 0;-ms-transform-origin: 0 0;transform-origin: 0 0;} svg.leaflet-zoom-animated{will-change: transform;} .leaflet-zoom-anim .leaflet-zoom-animated{-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);-moz-transition: -moz-transform 0.25s cubic-bezier(0,0,0.25,1);transition: transform 0.25s cubic-bezier(0,0,0.25,1);} .leaflet-zoom-anim .leaflet-tile, .leaflet-pan-anim .leaflet-tile{-webkit-transition: none;-moz-transition: none;transition: none;} .leaflet-zoom-anim .leaflet-zoom-hide{visibility: hidden;} .leaflet-interactive{cursor: pointer;} .leaflet-grab{cursor: -webkit-grab;cursor: -moz-grab;cursor: grab;} .leaflet-crosshair, .leaflet-crosshair .leaflet-interactive{cursor: crosshair;} .leaflet-popup-pane, .leaflet-control{cursor: auto;} .leaflet-dragging .leaflet-grab, .leaflet-dragging .leaflet-grab .leaflet-interactive, .leaflet-dragging .leaflet-marker-draggable{cursor: move;cursor: -webkit-grabbing;cursor: -moz-grabbing;cursor: grabbing;} .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-image-layer, .leaflet-pane > svg path, .leaflet-tile-container{pointer-events: none;} .leaflet-marker-icon.leaflet-interactive, .leaflet-image-layer.leaflet-interactive, .leaflet-pane > svg path.leaflet-interactive, svg.leaflet-image-layer.leaflet-interactive path{pointer-events: visiblePainted;pointer-events: auto;} .leaflet-container{background: #ddd;outline-offset: 1px;} .leaflet-container a{color: #0078A8;} .leaflet-zoom-box{border: 2px dotted #38f;background: rgba(255,255,255,0.5);} .leaflet-container{font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;font-size: 12px;font-size: 0.75rem;line-height: 1.5;} .leaflet-bar{box-shadow: 0 1px 5px rgba(0,0,0,0.65);border-radius: 4px;} .leaflet-bar a{background-color: #fff;border-bottom: 1px solid #ccc;width: 26px;height: 26px;line-height: 26px;display: block;text-align: center;text-decoration: none;color: black;} .leaflet-bar a, .leaflet-control-layers-toggle{background-position: 50% 50%;background-repeat: no-repeat;display: block;} .leaflet-bar a:hover, .leaflet-bar a:focus{background-color: #f4f4f4;} .leaflet-bar a:first-child{border-top-left-radius: 4px;border-top-right-radius: 4px;} .leaflet-bar a:last-child{border-bottom-left-radius: 4px;border-bottom-right-radius: 4px;border-bottom: none;} .leaflet-bar a.leaflet-disabled{cursor: default;background-color: #f4f4f4;color: #bbb;} .leaflet-touch .leaflet-bar a{width: 30px;height: 30px;line-height: 30px;} .leaflet-touch .leaflet-bar a:first-child{border-top-left-radius: 2px;border-top-right-radius: 2px;} .leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius: 2px;border-bottom-right-radius: 2px;} .leaflet-control-zoom-in, .leaflet-control-zoom-out{font: bold 18px 'Lucida Console', Monaco, monospace;text-indent: 1px;} .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out{font-size: 22px;} .leaflet-control-layers{box-shadow: 0 1px 5px rgba(0,0,0,0.4);background: #fff;border-radius: 5px;} .leaflet-touch .leaflet-control-layers-toggle{width: 44px;height: 44px;} .leaflet-control-layers .leaflet-control-layers-list, .leaflet-control-layers-expanded .leaflet-control-layers-toggle{display: none;} .leaflet-control-layers-expanded .leaflet-control-layers-list{display: block;position: relative;} .leaflet-control-layers-expanded{padding: 6px 10px 6px 6px;color: #333;background: #fff;} .leaflet-control-layers-scrollbar{overflow-y: scroll;overflow-x: hidden;padding-right: 5px;} .leaflet-control-layers-selector{margin-top: 2px;position: relative;top: 1px;} .leaflet-control-layers label{display: block;font-size: 13px;font-size: 1.08333em;} .leaflet-control-layers-separator{height: 0;border-top: 1px solid #ddd;margin: 5px -10px 5px -6px;} .leaflet-container .leaflet-control-attribution{background: #fff;background: rgba(255, 255, 255, 0.8);margin: 0;} .leaflet-control-attribution, .leaflet-control-scale-line{padding: 0 5px;color: #333;line-height: 1.4;} .leaflet-control-attribution a{text-decoration: none;} .leaflet-control-attribution a:hover, .leaflet-control-attribution a:focus{text-decoration: underline;} .leaflet-attribution-flag{display: inline !important;vertical-align: baseline !important;width: 1em;height: 0.6669em;} .leaflet-left .leaflet-control-scale{margin-left: 5px;} .leaflet-bottom .leaflet-control-scale{margin-bottom: 5px;} .leaflet-control-scale-line{border: 2px solid #777;border-top: none;line-height: 1.1;padding: 2px 5px 1px;white-space: nowrap;-moz-box-sizing: border-box;box-sizing: border-box;background: rgba(255, 255, 255, 0.8);text-shadow: 1px 1px #fff;} .leaflet-control-scale-line:not(:first-child){border-top: 2px solid #777;border-bottom: none;margin-top: -2px;} .leaflet-control-scale-line:not(:first-child):not(:last-child){border-bottom: 2px solid #777;} .leaflet-touch .leaflet-control-attribution, .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar{box-shadow: none;} .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar{border: 2px solid rgba(0,0,0,0.2);background-clip: padding-box;} .leaflet-popup{position: absolute;text-align: center;margin-bottom: 20px;} .leaflet-popup-content-wrapper{padding: 1px;text-align: left;border-radius: 12px;} .leaflet-popup-content{margin: 13px 24px 13px 20px;line-height: 1.3;font-size: 13px;font-size: 1.08333em;min-height: 1px;} .leaflet-popup-content p{margin: 17px 0;margin: 1.3em 0;} .leaflet-popup-tip-container{width: 40px;height: 20px;position: absolute;left: 50%;margin-top: -1px;margin-left: -20px;overflow: hidden;pointer-events: none;} .leaflet-popup-tip{width: 17px;height: 17px;padding: 1px;margin: -10px auto 0;pointer-events: auto;-webkit-transform: rotate(45deg);-moz-transform: rotate(45deg);-ms-transform: rotate(45deg);transform: rotate(45deg);} .leaflet-popup-content-wrapper, .leaflet-popup-tip{background: white;color: #333;box-shadow: 0 3px 14px rgba(0,0,0,0.4);} .leaflet-container a.leaflet-popup-close-button{position: absolute;top: 0;right: 0;border: none;text-align: center;width: 24px;height: 24px;font: 16px/24px Tahoma, Verdana, sans-serif;color: #757575;text-decoration: none;background: transparent;} .leaflet-container a.leaflet-popup-close-button:hover, .leaflet-container a.leaflet-popup-close-button:focus{color: #585858;} .leaflet-popup-scrolled{overflow: auto;} .leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom: 1;} .leaflet-oldie .leaflet-popup-tip{width: 24px;margin: 0 auto;-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);} .leaflet-oldie .leaflet-control-zoom, .leaflet-oldie .leaflet-control-layers, .leaflet-oldie .leaflet-popup-content-wrapper, .leaflet-oldie .leaflet-popup-tip{border: 1px solid #999;} .leaflet-div-icon{background: #fff;border: 1px solid #666;} .leaflet-tooltip{position: absolute;padding: 6px;background-color: #fff;border: 1px solid #fff;border-radius: 3px;color: #222;white-space: nowrap;-webkit-user-select: none;-moz-user-select: none;-ms-user-select: none;user-select: none;pointer-events: none;box-shadow: 0 1px 3px rgba(0,0,0,0.4);} .leaflet-tooltip.leaflet-interactive{cursor: pointer;pointer-events: auto;} .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before{position: absolute;pointer-events: none;border: 6px solid transparent;background: transparent;content: "";} .leaflet-tooltip-bottom{margin-top: 6px;} .leaflet-tooltip-top{margin-top: -6px;} .leaflet-tooltip-bottom:before, .leaflet-tooltip-top:before{left: 50%;margin-left: -6px;} .leaflet-tooltip-top:before{bottom: 0;margin-bottom: -12px;border-top-color: #fff;} .leaflet-tooltip-bottom:before{top: 0;margin-top: -12px;margin-left: -6px;border-bottom-color: #fff;} .leaflet-tooltip-left{margin-left: -6px;} .leaflet-tooltip-right{margin-left: 6px;} .leaflet-tooltip-left:before, .leaflet-tooltip-right:before{top: 50%;margin-top: -6px;} .leaflet-tooltip-left:before{right: 0;margin-right: -12px;border-left-color: #fff;} .leaflet-tooltip-right:before{left: 0;margin-left: -12px;border-right-color: #fff;} .leaflet-control{-webkit-print-color-adjust: exact;print-color-adjust: exact;}#map{height:400px;border-radius:8px;margin-top:.6rem;z-index:0}.leaflet-container{font:inherit;background:var(--bg)}.dot{display:block;width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #1f1330}.dot.sel{width:24px;height:24px;margin:-3px;border-width:3px;box-shadow:0 0 0 2px #1f1330}
+</style>
+</head>
+<body>
+<div class="banner" role="note"><strong>Prototype with fictional demo data.</strong> Addresses, test results, and dates below are invented to demonstrate how the tool works. They are not real measurements.</div>
+<div class="wrap">
+<header>
+<h1>Greenpoint Vapor Lookup</h1>
+<p>Check whether a Greenpoint address sits inside an EPA contamination boundary, whether it or nearby buildings have been tested, and what to do next.</p>
+</header>
+
+<div class="grid">
+<section class="card" aria-label="Address search and map">
+<h2>Find an address</h2>
+<form id="f" role="search">
+<input type="text" id="q" placeholder="e.g. 14 Plume St" aria-label="Street address" autocomplete="off">
+<button type="submit">Check address</button>
+</form>
+<div class="chips" id="chips" aria-label="Demo addresses"></div>
+<div id="map" role="region" aria-label="Interactive map of Greenpoint. Drag to move, use plus and minus to zoom."></div><p id="tilenote" class="limit" hidden>Street tiles are not loading here (some previews block outside images). The map works with streets when this file is hosted on GitHub Pages or Netlify.</p>
+<div class="legend">
+<span><i style="background:var(--ok)"></i>Tested, below guideline</span>
+<span><i style="background:var(--warn)"></i>Tested, above guideline</span>
+<span><i style="background:var(--unk)"></i>Not tested</span><span><i style="background:var(--plume)"></i>Demo plume area</span>
+</div>
+<p class="limit">Drag to move, scroll or use + / − to zoom. The shaded area is an invented, approximate stand-in, not the EPA boundary. The real version would load the EPA boundary file here.</p>
+</section>
+
+<section class="card" aria-live="polite" aria-label="Safety report">
+<h2>Report</h2>
+<div id="report"><p>Choose a demo address to see a report.</p></div>
+</section>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="More about this prototype">
+<button role="tab" aria-selected="true" data-t="t1">Next steps and rights</button>
+<button role="tab" aria-selected="false" data-t="t2">Share a lab result</button>
+<button role="tab" aria-selected="false" data-t="t3">How it works</button>
+<button role="tab" aria-selected="false" data-t="t4">Storyboard</button>
+</nav>
+
+<section class="card panel" id="t1">
+<h2>If your building has not been tested</h2>
+<ol class="steps">
+<li>Ask your landlord or building manager in writing to allow EPA vapor intrusion sampling. Keep a copy.</li>
+<li>Contact EPA Region 2 community involvement staff to ask for sampling. The EPA generally needs the owner’s consent.</li>
+<li>If you are a current tenant, you have exclusive possession of your apartment, and you may be able to arrange testing within it. Ask a tenant organizer or legal aid group first.</li>
+<li>Report indoor air or odor concerns through 311. HPD’s code does not name vapor intrusion, so this may route to a health complaint.</li>
+<li>Prospective renters and buyers can request test results as part of lease or purchase negotiation.</li>
+</ol>
+<p class="limit">General information, not legal advice. The demo does not send anything to an agency.</p>
+</section>
+
+<section class="card panel" id="t2" hidden>
+<h2>Share a lab result (optional)</h2>
+<p>Residents can voluntarily add their own indoor air results to fill gaps in government data. Nothing is submitted in this prototype.</p>
+<form id="sub" style="display:block">
+<label for="sa">Address</label><input type="text" id="sa" style="width:100%" placeholder="14 Plume St">
+<label for="sl">Lab report</label><input type="text" id="sl" style="width:100%" placeholder="Attach PDF (disabled in demo)" disabled>
+<label for="sv">What may be shown publicly?</label>
+<select id="sv" style="width:100%">
+<option>Block-level result only (default)</option>
+<option>Share only with the testing lab and health department</option>
+<option>Keep private (do not publish)</option>
+</select>
+<div class="check"><input type="checkbox" id="c1"><label for="c1" style="margin:0">I consent to my lab report being stored encrypted and reviewed by the coordinator.</label></div>
+<div class="check"><input type="checkbox" id="c2"><label for="c2" style="margin:0">I understand a landlord may see a disclosure if my address is published.</label></div>
+<button type="submit">Submit (demo)</button>
+<div id="subm" class="ok-msg" role="status"></div>
+</form>
+</section>
+
+<section class="card panel" id="t3" hidden>
+<h2>Data flow</h2>
+<div class="flow">
+<div><b>1. Sources</b><br>EPA plume boundaries and test records, NYS DEC records, NYC PLUTO and GeoClient building data.</div>
+<div><b>2. Matching</b><br>Geocode the address, check it against the boundary, find nearby test records, read year built.</div>
+<div><b>3. Storage</b><br>Public layer at block level. Consent records and lab reports stored separately and encrypted.</div>
+<div><b>4. Interface</b><br>Report, map, testing steps, tenant resources, optional lab submission.</div>
+</div>
+<h3 style="margin-top:1rem">Governance built into the screens</h3>
+<div class="table-scroll"><table>
+<tr><th>Requirement</th><th>How the prototype shows it</th></tr>
+<tr><td>Untested is not safe</td><td>Untested addresses get a gray “not tested” status, never a green one.</td></tr>
+<tr><td>Privacy</td><td>Results are labeled with a block, source, date, and confidence. Unit numbers and lab files are kept off public screens.</td></tr>
+<tr><td>Consent</td><td>Submission requires two explicit checkboxes and a visibility choice.</td></tr>
+<tr><td>Limits of the data</td><td>Each report repeats that vapors vary by season, and that paints and cleaners can cause false alarms.</td></tr>
+<tr><td>Agency roles</td><td>The tool points to EPA, DEC, DOH, and HPD. It does not test, enforce, or decide health risk.</td></tr>
+<tr><td>Data licensing and legal review</td><td>Open item before launch. Listed as a Year 1 cost in the business case.</td></tr>
+</table></div>
+<p class="limit">Assumptions in this demo: the guideline values shown (TCE 2 µg/m³, PCE 30 µg/m³) follow NYSDOH indoor air guidance and should be confirmed against the current guidance before launch. Address matching uses a small hand-built list, where the real version would use GeoClient.</p>
+</section>
+
+<section class="card panel" id="t4" hidden>
+<h2>Storyboard: a tenant’s path</h2>
+<div class="story">
+<div><b>Maria rents a basement unit</b>She hears the area is a Superfund site and cannot tell if her building was ever tested.</div>
+<div><b>She searches her address</b>The tool places it inside the plume boundary. No test on record. Two nearby buildings were tested.</div>
+<div><b>She follows the steps</b>She sends the written request to her landlord, and contacts EPA using the listed steps.</div>
+<div><b>The record grows</b>After testing, she chooses what to share. A block-level result is added, helping her neighbors.</div>
+</div>
+</section>
+
+<footer>Prototype built for CUSP-GX 7043, Civic Analytics. Sources named in the business case: EPA, NYS DEC, NYSDOH, NYC DCP, HPD. Replace demo data with the published datasets before any public use.</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+var C=[40.7235,-73.9490],A=0.0035,B=0.0065;
+var D=[
+{a:"14 Plume St",blk:"Block A1",ll:[40.7243,-73.9528],b:1931,t:{d:"2024-03-12",s:"EPA (demo)",tce:0.6,pce:4,c:"High"}},
+{a:"22 Plume St",blk:"Block A1",ll:[40.7236,-73.9512],b:1948,t:{d:"2023-11-02",s:"EPA (demo)",tce:7.8,pce:12,c:"High"}},
+{a:"30 Plume St",blk:"Block A1",ll:[40.7240,-73.9495],b:1925},
+{a:"41 Creek Ave",blk:"Block B2",ll:[40.7228,-73.9478],b:1960},
+{a:"58 Creek Ave",blk:"Block B2",ll:[40.7222,-73.9460],b:1915,t:{d:"2024-06-20",s:"DEC (demo)",tce:1.1,pce:9,c:"Medium"}},
+{a:"7 Solvent Ct",blk:"Block C3",ll:[40.7236,-73.9445],b:1972},
+{a:"90 Harbor Rd",blk:"Block D4",ll:[40.7310,-73.9600],b:1988},
+{a:"12 Orchard Ln",blk:"Block D4",ll:[40.7160,-73.9400],b:2004}
+];
+var G={tce:2,pce:30};
+function inside(p){var dy=(p.ll[0]-C[0])/A,dx=(p.ll[1]-C[1])/B;return dx*dx+dy*dy<=1}
+function col(p){if(!p.t)return"var(--unk)";return(p.t.tce>G.tce||p.t.pce>G.pce)?"var(--warn)":"var(--ok)"}
+function norm(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,"").replace(/\s+/g," ").trim()}
+var sel=null;
+var map=L.map("map").setView([40.7255,-73.9520],14);
+L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:18,attribution:"Tiles &copy; Esri, HERE, Garmin, OpenStreetMap contributors"}).addTo(map).on("tileerror",function(){document.getElementById("tilenote").hidden=false});
+var pts=[];for(var i=0;i<72;i++){var t=i/72*2*Math.PI;pts.push([C[0]+A*Math.sin(t),C[1]+B*Math.cos(t)])}
+L.polygon(pts,{color:"#57068c",weight:2,dashArray:"6 4",fillOpacity:.2}).addTo(map).bindTooltip("Demo plume area (not the EPA boundary)",{sticky:true});
+var mk=D.map(function(p){var m=L.marker(p.ll,{title:p.a,keyboard:true}).addTo(map);m.on("click",function(){pick(p)});return m});
+function drawMap(){D.forEach(function(p,i){mk[i].setIcon(L.divIcon({className:"",iconSize:[18,18],html:'<span class="dot'+(sel===p?' sel':'')+'" style="background:'+col(p)+'"></span>'}))})}
+function near(p){return D.filter(function(o){return o!==p&&o.t&&L.latLng(o.ll).distanceTo(L.latLng(p.ll))<=250})}
+function report(p){
+var r=document.getElementById("report"),h="";
+h+='<h3>'+p.a+'</h3><p style="margin:0;color:var(--muted)">'+p.blk+' · Built '+p.b+'</p>';
+var inb=inside(p),n=near(p);
+if(!inb){
+h+='<div class="status"><b>Outside the demo contamination boundary</b>This address is not within the mapped plume. That does not guarantee conditions indoors, and boundaries can change as EPA learns more.</div>';
+}else if(p.t){
+var over=p.t.tce>G.tce||p.t.pce>G.pce;
+h+='<div class="status '+(over?'warn':'ok')+'"><b>'+(over?'Tested: above guideline for at least one chemical':'Tested: below guideline')+'</b>'+(over?'The record shows a mitigation system (sub-slab depressurization) was installed.':'Results at the time of testing were under NYSDOH guideline values.')+'</div>';
+h+='<dl><dt>Source</dt><dd>'+p.t.s+'</dd><dt>Test date</dt><dd>'+p.t.d+'</dd><dt>TCE</dt><dd>'+p.t.tce+' µg/m³ (guideline '+G.tce+')</dd><dt>PCE</dt><dd>'+p.t.pce+' µg/m³ (guideline '+G.pce+')</dd><dt>Confidence</dt><dd>'+p.t.c+'</dd></dl>';
+}else{
+h+='<div class="status"><b>Inside the boundary, not tested</b>No test record was found for this address. This is not the same as safe.</div>';
+h+='<p>'+(n.length?n.length+' nearby building'+(n.length>1?'s were':' was')+' tested. Nearby results can hint at risk but cannot predict your building.':'No tested buildings were found nearby.')+'</p>';
+h+='<p><button class="alt" type="button" id="go">See how to request testing</button></p>';
+}
+h+='<p class="limit">'+(p.b<1950?'Older buildings may have cracks or older foundations that let vapors in more easily. ':'')+'Vapors change with season and rainfall. Paints and cleaning products can release the same chemicals, so a high reading can be a false alarm. Demo data only.</p>';
+r.innerHTML=h;
+var g=document.getElementById("go");if(g)g.onclick=function(){tab("t1");document.getElementById("t1").scrollIntoView({behavior:"smooth"})};
+}
+function pick(p){sel=p;document.getElementById("q").value=p.a;drawMap();report(p);map.panTo(p.ll)}
+document.getElementById("f").onsubmit=function(e){
+e.preventDefault();
+var v=norm(document.getElementById("q").value);
+var p=D.filter(function(o){return norm(o.a)===v})[0];
+if(p)pick(p);else document.getElementById("report").innerHTML='<div class="status"><b>Address not in the demo set</b>The prototype only knows the fictional addresses shown above the map. Choose one of them. A real version would look up any Greenpoint address using GeoClient.</div>';
+};
+var ch=document.getElementById("chips");
+D.forEach(function(p){var b=document.createElement("button");b.type="button";b.textContent=p.a;b.onclick=function(){pick(p)};ch.appendChild(b)});
+function tab(id){
+document.querySelectorAll("nav.tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.t===id)});
+document.querySelectorAll(".panel").forEach(function(s){s.hidden=s.id!==id});
+}
+document.querySelectorAll("nav.tabs button").forEach(function(b){b.onclick=function(){tab(b.dataset.t)}});
+tab("t1");
+document.getElementById("sub").onsubmit=function(e){
+e.preventDefault();
+var m=document.getElementById("subm");
+if(!document.getElementById("c1").checked||!document.getElementById("c2").checked){m.style.color="var(--bad)";m.textContent="Please confirm both consent statements before submitting.";return}
+m.style.color="var(--ok)";m.textContent="Demo only: nothing was sent. In the live tool, this would go to the coordinator for verification.";
+};
+drawMap();
+</script>
+</body>
+</html>
